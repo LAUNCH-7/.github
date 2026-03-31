@@ -1,0 +1,19 @@
+name: Deploy via Netlify Hook
+
+on:
+  workflow_call:
+    secrets:
+      netlify_build_hook:
+        description: "Netlify build hook URL"
+        required: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Netlify build
+        env:
+          HOOK_URL: ${{ secrets.netlify_build_hook }}
+        run: |
+          curl -s -X POST "$HOOK_URL" --fail --show-error
+          echo "Build triggered."

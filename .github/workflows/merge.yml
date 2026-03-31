@@ -1,0 +1,40 @@
+name: Merge Branch
+
+on:
+  workflow_call:
+    inputs:
+      from:
+        description: "Source branch to merge from"
+        required: true
+        type: string
+      to:
+        description: "Target branch to merge into"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  merge:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.to }}
+          fetch-depth: 0
+
+      - name: Configure git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Fast-forward merge
+        run: |
+          if ! git merge --ff-only origin/${{ inputs.from }}; then
+            echo "::error::Fast-forward merge failed. '${{ inputs.to }}' has diverged from '${{ inputs.from }}'. Fix branch state manually."
+            exit 1
+          fi
+
+      - name: Push
+        run: git push origin ${{ inputs.to }}
